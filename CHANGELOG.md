@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v1.4.2] - 2026-12-03
+
+### Bug Fixes
+
+- Upgrade ink to v8, react to 19.3, and other dependencies
+- Remove leaked commentary from the v1.4.1 changelog entry
+
+### Improvements
+
+- Update transitive vite and source-map-js dependencies to patched versions
+- Keep model commentary and lost headings out of generated release notes
+- Update GitHub Actions dependencies, including jdx/mise-action to v5
+
 ## [v1.4.1] - 2026-09-04
 
 ### Bug Fixes
