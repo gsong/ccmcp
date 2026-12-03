@@ -156,7 +156,9 @@ function runRelease(versionType, newVersion) {
 
   // Step 4: Create annotated tag with release notes
   exec(
-    `git tag -a "${newVersion}" -F .tmp-tag-notes.txt`,
+    // verbatim: the default cleanup strips "#" lines, which deletes the
+    // markdown headings from the notes.
+    `git tag -a --cleanup=verbatim "${newVersion}" -F .tmp-tag-notes.txt`,
     "Creating git tag with release notes",
   );
 
