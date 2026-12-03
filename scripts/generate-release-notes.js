@@ -129,8 +129,8 @@ Example format:
     const tempFile = join(projectRoot, ".tmp-release-prompt.txt");
     writeFileSync(tempFile, prompt);
 
-    // Call Claude CLI
-    const claudeOutput = execSync(`claude < "${tempFile}"`, {
+    // Call Claude CLI in print mode, so it answers once and exits
+    const claudeOutput = execSync(`claude -p < "${tempFile}"`, {
       encoding: "utf8",
       cwd: projectRoot,
     });
@@ -138,13 +138,35 @@ Example format:
     // Clean up temp file
     execSync(`rm -f "${tempFile}"`, { cwd: projectRoot });
 
-    return claudeOutput.trim();
+    const notes = extractReleaseNotes(claudeOutput);
+    if (!notes) {
+      console.warn("Claude output had no release header; using basic notes.");
+      return generateBasicReleaseNotes(categories, newVersion);
+    }
+    return notes;
   } catch (error) {
     console.error("Error calling Claude CLI:", error.message);
 
     // Fallback to basic formatting
     return generateBasicReleaseNotes(categories, newVersion);
   }
+}
+
+/**
+ * Keep only the release notes from Claude's reply: drop any commentary before
+ * the "## [version]" header and any code fences wrapped around the notes.
+ * Returns null when the reply has no header.
+ */
+function extractReleaseNotes(output) {
+  const lines = output.split("\n");
+  const start = lines.findIndex((line) => line.startsWith("## ["));
+  if (start === -1) return null;
+
+  return lines
+    .slice(start)
+    .filter((line) => !line.trim().startsWith("```"))
+    .join("\n")
+    .trim();
 }
 
 /**
