@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { cleanupCache } from "../cleanup.js";
 import { clearCache, getCacheDir, saveSelections } from "../selection-cache.js";
 
-describe.sequential("cleanupCache", () => {
+describe("cleanupCache", () => {
   let testConfigDir: string;
   let originalCacheHome: string | undefined;
 
