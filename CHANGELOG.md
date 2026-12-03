@@ -2,11 +2,6 @@
 
 All notable changes to this project will be documented in this file.
 
-Looking at these conventional commits, they're all maintenance tasks (chore/docs) with no user-facing features or bug fixes. Here are the release notes:
-
-No Features or Breaking Changes exist in this set, so I dropped those two headings. The chore and docs commits went under Improvements, and the duplicate "routine repo maintenance" collapsed to one line.
-
-```markdown
 ## [v1.4.1] - 2026-09-04
 
 ### Bug Fixes
@@ -24,7 +19,6 @@ No Features or Breaking Changes exist in this set, so I dropped those two headin
 - Ignore local mise overrides
 - Correct the @types/node override rationale
 - Routine repository maintenance
-```
 
 ## [v1.4.0] - 2026-06-14
 
