@@ -1,4 +1,5 @@
 import { execFileSync, spawn } from "node:child_process";
+import { accessSync, constants } from "node:fs";
 import { quote } from "shell-quote";
 import type { McpConfig } from "./mcp-scanner.js";
 import { formatErrorMessage } from "./utils.js";
@@ -40,8 +41,10 @@ export async function launchClaudeCode(
     // Replace this process with claude, so claude is the terminal's own
     // program. A terminal that restarts programs, such as Rex, won't trust
     // claude's restart command while a wrapper process sits above it.
-    // execve returns only by throwing.
+    // execve never returns: on failure Node aborts the process instead of
+    // throwing. Check the path first, so a bad path reaches the catch below.
     if (execve) {
+      accessSync(claudePath, constants.X_OK);
       return execve(claudePath, [claudePath, ...args], process.env);
     }
 

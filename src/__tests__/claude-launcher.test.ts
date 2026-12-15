@@ -53,11 +53,11 @@ describe("Claude Code Launch Behavior", () => {
 
   describe("Process Replacement", () => {
     it("replaces this process with claude when execve is available", async () => {
+      // execve needs a path that exists and is executable
+      const claudePath = process.execPath;
       const mockExecFile = vi
         .fn()
-        .mockReturnValue(
-          "/usr/local/bin/claude\n",
-        ) as unknown as typeof execFileSync;
+        .mockReturnValue(`${claudePath}\n`) as unknown as typeof execFileSync;
       const mockExecve = vi.fn();
 
       const { launchClaudeCode } = await import("../claude-launcher.js");
@@ -74,28 +74,21 @@ describe("Claude Code Launch Behavior", () => {
       );
 
       expect(mockExecve).toHaveBeenCalledWith(
-        "/usr/local/bin/claude",
-        [
-          "/usr/local/bin/claude",
-          "--mcp-config",
-          "/path/to/config.json",
-          "--resume",
-          "abc",
-        ],
+        claudePath,
+        [claudePath, "--mcp-config", "/path/to/config.json", "--resume", "abc"],
         process.env,
       );
       expect(spawn).not.toHaveBeenCalled();
     });
 
-    it("returns 1 when execve fails", async () => {
+    it("returns 1 without calling execve when claude is not executable", async () => {
+      // A failed execve aborts Node, so the launcher must catch this first
       const mockExecFile = vi
         .fn()
         .mockReturnValue(
-          "/usr/local/bin/claude",
+          "/nonexistent/bin/claude",
         ) as unknown as typeof execFileSync;
-      const mockExecve = vi.fn().mockImplementation(() => {
-        throw new Error("EACCES");
-      });
+      const mockExecve = vi.fn();
 
       const { launchClaudeCode } = await import("../claude-launcher.js");
 
@@ -106,8 +99,9 @@ describe("Claude Code Launch Behavior", () => {
       );
 
       expect(result).toBe(1);
+      expect(mockExecve).not.toHaveBeenCalled();
       expect(mockConsoleError).toHaveBeenCalledWith(
-        "Error: Failed to exec Claude Code: EACCES",
+        expect.stringContaining("Error: Failed to exec Claude Code: ENOENT"),
       );
       expect(spawn).not.toHaveBeenCalled();
     });

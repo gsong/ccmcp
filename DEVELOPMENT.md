@@ -124,7 +124,7 @@ scripts/
 - **Test Suite (`__tests__/`)**: Comprehensive unit tests for schema validation, cache management, cleanup operations, MCP scanner, CLI UX, Claude launcher, config selection UI, and TUI components using Vitest with test helpers for mocking
 - **Console Selector (`console-selector.ts`)**: Manages config selection with TTY detection and TUI/readline fallback
 - **TUI Components (`tui/`)**: React/Ink-based terminal user interface with modern navigation and visual feedback
-- **Claude Launcher (`claude-launcher.ts`)**: Manages Claude Code process spawning with selected configs
+- **Claude Launcher (`claude-launcher.ts`)**: Replaces the ccmcp process with Claude Code and the selected configs through `process.execve`, or runs it as a child process on Node before 22.15
 
 ## Build Process
 
