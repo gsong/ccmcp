@@ -11,6 +11,7 @@ export interface LaunchOptions {
 export async function launchClaudeCode(
   { selectedConfigs, passthroughArgs }: LaunchOptions,
   execFile: typeof execFileSync = execFileSync,
+  execve: typeof process.execve = process.execve,
 ): Promise<number> {
   const args: string[] = [];
 
@@ -36,11 +37,20 @@ export async function launchClaudeCode(
     process.stdout.write("");
     process.stderr.write("");
 
-    // Build command with proper shell escaping using shell-quote
+    // Replace this process with claude, so claude is the terminal's own
+    // program. A terminal that restarts programs, such as Rex, won't trust
+    // claude's restart command while a wrapper process sits above it.
+    // execve returns only by throwing.
+    if (execve) {
+      return execve(claudePath, [claudePath, ...args], process.env);
+    }
+
+    // Node before 22.15 has no execve: run claude as a child and mirror its
+    // exit. Build command with proper shell escaping using shell-quote
     const command = `exec ${quote([claudePath, ...args])}`;
 
-    // Use Node.js spawn with exec for true process replacement
-    // This provides better terminal control and keyboard input handling
+    // Unlike Bun's spawn, Node's spawn with inherited stdio keeps keyboard
+    // input reliable in claude
     const proc = spawn("sh", ["-c", command], {
       stdio: "inherit",
     });
@@ -64,9 +74,9 @@ export async function launchClaudeCode(
     });
 
     /**
-     * Returns a Promise that never resolves because we're replacing the current
-     * process with Claude Code via spawn/exec. The process will exit via the 'exit'
-     * or 'error' event handlers above (lines 52-64), not by resolving this Promise.
+     * Returns a Promise that never resolves because claude now owns the
+     * terminal. The process exits via the 'exit' or 'error' handlers above,
+     * not by resolving this Promise.
      *
      * The return type Promise<number> is maintained for API compatibility, but
      * in practice this function terminates the process before returning.
