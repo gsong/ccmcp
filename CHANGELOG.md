@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v1.4.3] - 2026-12-15
+
+### Bug Fixes
+
+- Replace the ccmcp process with claude instead of running claude as a child process
+- Check that claude is executable before launching it, so a missing binary no longer crashes ccmcp
+
+### Improvements
+
+- Stop shipping type declarations with the CLI build
+- Update dependencies
+- Update GitHub Actions
+
 ## [v1.4.2] - 2026-12-03
 
 ### Bug Fixes
