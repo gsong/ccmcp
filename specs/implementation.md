@@ -263,7 +263,7 @@ pnpm run build
 export default defineConfig({
   entry: ["src/index.ts"],
   format: ["esm"],
-  dts: true,
+  dts: false,
   platform: "node",
   target: "node22",
   deps: {
@@ -279,7 +279,7 @@ export default defineConfig({
 
 - **Single Entry Point**: Bundles from src/index.ts
 - **ESM Format**: Pure ES modules output
-- **Type Declarations**: Generates .d.ts files
+- **No Type Declarations**: The package is a CLI with only a `bin` entry, so it ships no .d.ts files
 - **External Dependencies**: ink, react, zod, shell-quote not bundled
 - **No Splitting**: Single output file for CLI
 
@@ -615,10 +615,7 @@ The published package (controlled by `"files"` in package.json) includes:
 
 ```
 dist/
-├── index.js           # Bundled CLI entry point (ESM)
-├── index.d.ts         # Type definitions
-├── index.d.mts        # Module type definitions
-└── index.d.ts.map     # Type definition source maps
+└── index.js           # Bundled CLI entry point (ESM)
 README.md
 LICENSE
 ```
