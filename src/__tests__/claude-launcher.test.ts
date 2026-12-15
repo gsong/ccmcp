@@ -23,9 +23,13 @@ describe("Claude Code Launch Behavior", () => {
   let mockProcessExit: any;
   // biome-ignore lint/suspicious/noExplicitAny: Mock spies need specific typing
   let mockProcessKill: any;
+  const originalExecve = process.execve;
 
   beforeEach(() => {
     vi.clearAllMocks();
+    // Without this, a test that reaches the real process.execve would replace
+    // the test runner with the mocked claude path.
+    process.execve = undefined;
     mockConsoleLog = vi.spyOn(console, "log").mockImplementation(() => {});
     mockConsoleError = vi.spyOn(console, "error").mockImplementation(() => {});
     mockProcessExit = vi
@@ -44,6 +48,69 @@ describe("Claude Code Launch Behavior", () => {
     mockConsoleError.mockRestore();
     mockProcessExit.mockRestore();
     mockProcessKill.mockRestore();
+    process.execve = originalExecve;
+  });
+
+  describe("Process Replacement", () => {
+    it("replaces this process with claude when execve is available", async () => {
+      const mockExecFile = vi
+        .fn()
+        .mockReturnValue(
+          "/usr/local/bin/claude\n",
+        ) as unknown as typeof execFileSync;
+      const mockExecve = vi.fn();
+
+      const { launchClaudeCode } = await import("../claude-launcher.js");
+
+      launchClaudeCode(
+        {
+          selectedConfigs: [
+            { name: "test-config", path: "/path/to/config.json", valid: true },
+          ],
+          passthroughArgs: ["--resume", "abc"],
+        },
+        mockExecFile,
+        mockExecve as unknown as typeof process.execve,
+      );
+
+      expect(mockExecve).toHaveBeenCalledWith(
+        "/usr/local/bin/claude",
+        [
+          "/usr/local/bin/claude",
+          "--mcp-config",
+          "/path/to/config.json",
+          "--resume",
+          "abc",
+        ],
+        process.env,
+      );
+      expect(spawn).not.toHaveBeenCalled();
+    });
+
+    it("returns 1 when execve fails", async () => {
+      const mockExecFile = vi
+        .fn()
+        .mockReturnValue(
+          "/usr/local/bin/claude",
+        ) as unknown as typeof execFileSync;
+      const mockExecve = vi.fn().mockImplementation(() => {
+        throw new Error("EACCES");
+      });
+
+      const { launchClaudeCode } = await import("../claude-launcher.js");
+
+      const result = await launchClaudeCode(
+        { selectedConfigs: [], passthroughArgs: [] },
+        mockExecFile,
+        mockExecve as unknown as typeof process.execve,
+      );
+
+      expect(result).toBe(1);
+      expect(mockConsoleError).toHaveBeenCalledWith(
+        "Error: Failed to exec Claude Code: EACCES",
+      );
+      expect(spawn).not.toHaveBeenCalled();
+    });
   });
 
   describe("Argument Construction Logic", () => {
