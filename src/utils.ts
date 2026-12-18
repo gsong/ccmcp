@@ -3,12 +3,25 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CONFIG_FILE_EXTENSION } from "./constants.js";
 
+export function parsePackageVersion(packageJson: unknown): string {
+  if (
+    typeof packageJson !== "object" ||
+    packageJson === null ||
+    !("version" in packageJson) ||
+    typeof packageJson.version !== "string" ||
+    packageJson.version.length === 0
+  ) {
+    throw new Error("Invalid package.json: missing or invalid version field");
+  }
+  return packageJson.version;
+}
+
 export function getPackageVersion(): string {
   const __dirname = dirname(fileURLToPath(import.meta.url));
-  const packageJson = JSON.parse(
+  const packageJson: unknown = JSON.parse(
     readFileSync(join(__dirname, "../package.json"), "utf8"),
   );
-  return packageJson.version;
+  return parsePackageVersion(packageJson);
 }
 
 export function formatErrorMessage(error: unknown): string {
