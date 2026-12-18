@@ -1,7 +1,36 @@
 import { describe, expect, it } from "vitest";
-import { formatConfigDisplayName, formatErrorMessage } from "../utils.js";
+import {
+  formatConfigDisplayName,
+  formatErrorMessage,
+  getPackageVersion,
+  parsePackageVersion,
+} from "../utils.js";
 
 describe("Utility Functions", () => {
+  describe("parsePackageVersion", () => {
+    it("should return the version string", () => {
+      expect(parsePackageVersion({ version: "1.2.3" })).toBe("1.2.3");
+    });
+
+    it.each([
+      ["missing version", {}],
+      ["non-string version", { version: 123 }],
+      ["empty version", { version: "" }],
+      ["null", null],
+      ["non-object", "1.2.3"],
+    ])("should throw for %s", (_label, packageJson) => {
+      expect(() => parsePackageVersion(packageJson)).toThrow(
+        "Invalid package.json: missing or invalid version field",
+      );
+    });
+  });
+
+  describe("getPackageVersion", () => {
+    it("should return the version from package.json", () => {
+      expect(getPackageVersion()).toMatch(/^\d+\.\d+\.\d+/);
+    });
+  });
+
   describe("formatErrorMessage", () => {
     it("should return error message for Error instances", () => {
       const error = new Error("Test error message");
