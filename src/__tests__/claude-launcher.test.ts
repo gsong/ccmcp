@@ -441,6 +441,29 @@ describe("Claude Code Launch Behavior", () => {
       );
     });
 
+    it("should shell-quote paths with spaces in the Executing message", async () => {
+      vi.mocked(execFileSync).mockReturnValue("/usr/local/bin/claude");
+      vi.mocked(spawn).mockReturnValue(
+        asMockChildProcess(createMockChildProcess(0, null)),
+      );
+      const { launchClaudeCode } = await import("../claude-launcher.js");
+
+      const selectedConfigs: McpConfig[] = [
+        {
+          name: "spaced",
+          path: "/path with spaces/config.json",
+          valid: true,
+        },
+      ];
+
+      launchClaudeCode({ selectedConfigs, passthroughArgs: [] });
+      await waitForAsync(50);
+
+      expect(mockConsoleLog).toHaveBeenCalledWith(
+        "Executing: /usr/local/bin/claude --mcp-config '/path with spaces/config.json'",
+      );
+    });
+
     it("should handle claude command not found error", async () => {
       const error = new Error("Command failed: which claude") as Error & {
         status: number;
