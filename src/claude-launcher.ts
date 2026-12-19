@@ -32,7 +32,7 @@ export async function launchClaudeCode(
       stdio: "pipe",
     }).trim();
 
-    console.log(`Executing: ${claudePath} ${args.join(" ")}`);
+    console.log(`Executing: ${quote([claudePath, ...args])}`);
 
     // Flush stdio to ensure clean handover
     process.stdout.write("");
