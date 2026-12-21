@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v1.4.4] - 2026-12-21
+
+### Bug Fixes
+
+- Print startup errors as one line instead of a stack trace
+- Shell-quote the Executing message so it can be copied and pasted
+
+### Improvements
+
+- Validate the version field when reading package.json
+- Update JavaScript dependencies
+- Update transitive cross-spawn dependency to 7.1.2
+- Update jdx/mise-action to v5.6.1
+- Document agent skills configuration for the issue tracker, triage labels, and domain docs
+
 ## [v1.4.3] - 2026-12-15
 
 ### Bug Fixes
