@@ -507,7 +507,8 @@ Shared utility functions for error formatting, version retrieval, and display na
 
 ```typescript
 function getPackageVersion(): string;
-// Reads version from package.json at build time
+// Reads version from package.json at run time
+// Throws if the version field is missing, empty, or not a string
 ```
 
 **Error Formatting**:

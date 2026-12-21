@@ -297,7 +297,13 @@ const isMain = (() => {
 })();
 
 if (isMain) {
-  main().then((exitCode) => {
-    process.exit(exitCode);
-  });
+  main().then(
+    (exitCode) => {
+      process.exit(exitCode);
+    },
+    (error: unknown) => {
+      console.error(`Error: ${formatErrorMessage(error)}`);
+      process.exit(1);
+    },
+  );
 }
