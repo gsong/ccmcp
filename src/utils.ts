@@ -28,6 +28,15 @@ export function formatErrorMessage(error: unknown): string {
   return error instanceof Error ? error.message : "Unknown error";
 }
 
+/** Format a count with the corresponding singular or plural label. */
+export function pluralize(
+  count: number,
+  singular: string,
+  plural = `${singular}s`,
+): string {
+  return `${count} ${count === 1 ? singular : plural}`;
+}
+
 export function formatConfigDisplayName(
   filename: string,
   serverNames: string[],
