@@ -15,6 +15,7 @@ import {
   CONFIG_FILE_EXTENSION,
 } from "./constants.js";
 import { getCacheDir, type SelectionCache } from "./selection-cache.js";
+import { pluralize } from "./utils.js";
 
 export interface CleanupOptions {
   configDir: string;
@@ -128,7 +129,7 @@ async function cleanupStaleCacheEntries(
 
   if (!options.yes) {
     console.log(
-      `\nFound ${staleFiles.length} stale cache ${staleFiles.length === 1 ? "entry" : "entries"}:`,
+      `\nFound ${pluralize(staleFiles.length, "stale cache entry", "stale cache entries")}:`,
     );
     for (const { projectDir } of staleFiles) {
       console.log(`  - ${projectDir} (doesn't exist)`);
@@ -150,7 +151,7 @@ async function cleanupStaleCacheEntries(
 
   if (options.dryRun) {
     console.log(
-      `[DRY RUN] Would remove ${staleFiles.length} stale cache ${staleFiles.length === 1 ? "entry" : "entries"}`,
+      `[DRY RUN] Would remove ${pluralize(staleFiles.length, "stale cache entry", "stale cache entries")}`,
     );
     result.staleCacheEntries = staleFiles.length;
     return;
@@ -207,7 +208,7 @@ async function cleanupInvalidServerReferences(
 
   if (!options.yes) {
     console.log(
-      `\nFound invalid server references in ${filesToUpdate.length} cache ${filesToUpdate.length === 1 ? "file" : "files"}:`,
+      `\nFound invalid server references in ${pluralize(filesToUpdate.length, "cache file")}:`,
     );
     for (const { cache, invalidConfigs } of filesToUpdate) {
       console.log(`  - ${cache.projectDir}:`);
@@ -223,7 +224,7 @@ async function cleanupInvalidServerReferences(
         0,
       );
       console.log(
-        `[DRY RUN] Would remove ${totalInvalid} invalid ${totalInvalid === 1 ? "reference" : "references"}`,
+        `[DRY RUN] Would remove ${pluralize(totalInvalid, "invalid reference")}`,
       );
       result.invalidServerReferences = totalInvalid;
       return;
@@ -244,7 +245,7 @@ async function cleanupInvalidServerReferences(
       0,
     );
     console.log(
-      `[DRY RUN] Would remove ${totalInvalid} invalid ${totalInvalid === 1 ? "reference" : "references"}`,
+      `[DRY RUN] Would remove ${pluralize(totalInvalid, "invalid reference")}`,
     );
     result.invalidServerReferences = totalInvalid;
     return;
@@ -299,7 +300,7 @@ async function cleanupBrokenSymlinks(
 
     if (!options.yes) {
       console.log(
-        `\nFound ${brokenLinks.length} broken ${brokenLinks.length === 1 ? "symlink" : "symlinks"}:`,
+        `\nFound ${pluralize(brokenLinks.length, "broken symlink")}:`,
       );
       for (const link of brokenLinks) {
         console.log(`  - ${link}`);
@@ -308,7 +309,7 @@ async function cleanupBrokenSymlinks(
 
       if (options.dryRun) {
         console.log(
-          `[DRY RUN] Would remove ${brokenLinks.length} broken ${brokenLinks.length === 1 ? "symlink" : "symlinks"}`,
+          `[DRY RUN] Would remove ${pluralize(brokenLinks.length, "broken symlink")}`,
         );
         result.brokenSymlinks = brokenLinks.length;
         return;
@@ -323,7 +324,7 @@ async function cleanupBrokenSymlinks(
 
     if (options.dryRun) {
       console.log(
-        `[DRY RUN] Would remove ${brokenLinks.length} broken ${brokenLinks.length === 1 ? "symlink" : "symlinks"}`,
+        `[DRY RUN] Would remove ${pluralize(brokenLinks.length, "broken symlink")}`,
       );
       result.brokenSymlinks = brokenLinks.length;
       return;

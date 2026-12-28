@@ -4,6 +4,7 @@ import {
   formatErrorMessage,
   getPackageVersion,
   parsePackageVersion,
+  pluralize,
 } from "../utils.js";
 
 describe("Utility Functions", () => {
@@ -56,6 +57,26 @@ describe("Utility Functions", () => {
     it("should return 'Unknown error' for objects", () => {
       const result = formatErrorMessage({ message: "error" });
       expect(result).toBe("Unknown error");
+    });
+  });
+
+  describe("pluralize", () => {
+    it.each([
+      [0, "file", "0 files"],
+      [1, "file", "1 file"],
+      [2, "file", "2 files"],
+    ])("formats %i with the default plural", (count, word, expected) => {
+      expect(pluralize(count, word)).toBe(expected);
+    });
+
+    it.each([
+      [0, "0 stale cache entries"],
+      [1, "1 stale cache entry"],
+      [5, "5 stale cache entries"],
+    ])("preserves custom multiword forms for %i", (count, expected) => {
+      expect(pluralize(count, "stale cache entry", "stale cache entries")).toBe(
+        expected,
+      );
     });
   });
 

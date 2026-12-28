@@ -1,7 +1,7 @@
 import { mkdir, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { cleanupCache } from "../cleanup.js";
 import { clearCache, getCacheDir, saveSelections } from "../selection-cache.js";
 
@@ -167,6 +167,45 @@ describe("cleanupCache", () => {
 
     expect(result.totalCacheFilesAfter).toBeGreaterThanOrEqual(1);
     expect(result.errors).toHaveLength(0);
+  });
+
+  test.each([1, 2])("preserves dry-run count wording for %i", async (count) => {
+    const validProject = join(testConfigDir, "existing-project");
+    await mkdir(validProject, { recursive: true });
+    const invalidConfigs: string[] = [];
+    for (let i = 0; i < count; i++) {
+      const missing = `missing-${i}`;
+      invalidConfigs.push(missing);
+      await saveSelections(
+        join(testConfigDir, `deleted-project-${i}`),
+        testConfigDir,
+        [missing],
+      );
+      await symlink(
+        join(testConfigDir, `${missing}-target.json`),
+        join(testConfigDir, `broken-${i}.json`),
+      );
+    }
+    await saveSelections(validProject, testConfigDir, invalidConfigs);
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    try {
+      const result = await cleanupCache({
+        configDir: testConfigDir,
+        dryRun: true,
+        yes: true,
+      });
+      expect(log.mock.calls.map(([message]) => message)).toEqual([
+        `[DRY RUN] Would remove ${count} stale cache ${count === 1 ? "entry" : "entries"}`,
+        `[DRY RUN] Would remove ${count} invalid ${count === 1 ? "reference" : "references"}`,
+        `[DRY RUN] Would remove ${count} broken ${count === 1 ? "symlink" : "symlinks"}`,
+      ]);
+      expect(result.staleCacheEntries).toBe(count);
+      expect(result.invalidServerReferences).toBe(count);
+      expect(result.brokenSymlinks).toBe(count);
+      expect(result.totalCacheFilesAfter).toBe(result.totalCacheFilesBefore);
+    } finally {
+      log.mockRestore();
+    }
   });
 
   test("reports multiple types of issues in single run", async () => {
